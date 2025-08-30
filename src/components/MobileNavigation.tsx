@@ -78,6 +78,15 @@ export default function MobileNavigation() {
         />
       )}
 
+      {/* Backdrop */}
+      {isOpen && (
+        <div
+          className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm transition-opacity duration-300 lg:hidden"
+          onClick={() => setIsOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
       {/* Mobile Menu Panel */}
       <div
         className={`fixed top-0 right-0 bottom-0 z-50 w-full max-w-sm transform bg-card border-l border-border shadow-2xl transition-all duration-300 ease-out lg:hidden ${
