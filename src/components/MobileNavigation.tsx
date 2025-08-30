@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useEffect } from "react";
 import { Menu, X } from "lucide-react";
+import { useEffect, useState } from "react";
 
 export default function MobileNavigation() {
   const [isOpen, setIsOpen] = useState(false);
@@ -50,7 +50,7 @@ export default function MobileNavigation() {
     <div className="lg:hidden">
       {/* Mobile Menu Button */}
       <button
-        className="h-10 w-10 p-0 rounded-md transition-all duration-200 hover:bg-accent flex items-center justify-center"
+        className="h-11 w-11 p-0 rounded-md transition-all duration-200 hover:bg-accent active:bg-accent/80 flex items-center justify-center touch-manipulation"
         onClick={() => setIsOpen(!isOpen)}
         aria-label={isOpen ? "Close menu" : "Open menu"}
         aria-expanded={isOpen}
@@ -69,10 +69,19 @@ export default function MobileNavigation() {
         </div>
       </button>
 
-      {/* Mobile Menu Overlay */}
+      {/* Backdrop */}
       {isOpen && (
-        <div 
-          className="fixed inset-0 z-40 bg-black/20 backdrop-blur-sm lg:hidden"
+        <div
+          className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm transition-opacity duration-300 lg:hidden"
+          onClick={() => setIsOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
+      {/* Backdrop */}
+      {isOpen && (
+        <div
+          className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm transition-opacity duration-300 lg:hidden"
           onClick={() => setIsOpen(false)}
           aria-hidden="true"
         />
@@ -80,20 +89,23 @@ export default function MobileNavigation() {
 
       {/* Mobile Menu Panel */}
       <div
-        className={`fixed top-0 right-0 bottom-0 z-50 w-full max-w-sm transform bg-card border-l border-border shadow-2xl transition-transform duration-300 ease-in-out lg:hidden ${
-          isOpen ? "translate-x-0" : "translate-x-full"
+        className={`fixed top-0 right-0 bottom-0 z-50 w-full max-w-sm transform bg-card border-l border-border shadow-2xl transition-all duration-300 ease-out lg:hidden ${
+          isOpen ? "translate-x-0 opacity-100" : "translate-x-full opacity-0"
         }`}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="mobile-menu-title"
       >
         <div className="flex h-full flex-col">
           {/* Header */}
-          <div className="flex items-center justify-between border-b border-border px-4 py-4">
-            <h2 className="text-lg font-display font-semibold text-foreground">
-              Menu
+          <div className="flex items-center justify-between border-b border-border px-4 py-4 min-h-[60px]">
+            <h2 id="mobile-menu-title" className="text-lg font-display font-semibold text-foreground">
+              Navigation Menu
             </h2>
             <button
-              className="h-10 w-10 p-0 rounded-md hover:bg-accent flex items-center justify-center"
+              className="h-11 w-11 p-0 rounded-md hover:bg-accent active:bg-accent/80 flex items-center justify-center touch-manipulation focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
               onClick={() => setIsOpen(false)}
-              aria-label="Close menu"
+              aria-label="Close navigation menu"
             >
               <X className="h-5 w-5" />
             </button>
@@ -102,14 +114,17 @@ export default function MobileNavigation() {
           {/* Navigation Content */}
           <div className="flex-1 overflow-y-auto px-4 py-6">
             {/* Navigation Links */}
-            <nav className="space-y-2" role="navigation" aria-label="Mobile navigation">
-              {navigationLinks.map((link) => (
+            <nav className="space-y-3" role="navigation" aria-label="Mobile navigation">
+              {navigationLinks.map((link, index) => (
                 <button
                   key={link.href}
                   onClick={() => handleLinkClick(link.href)}
-                  className="flex w-full items-center justify-start rounded-lg px-4 py-4 text-left text-base font-medium text-foreground transition-all duration-200 hover:bg-accent hover:text-accent-foreground active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+                  className="flex w-full items-center justify-start rounded-lg px-4 py-4 min-h-[48px] text-left text-base font-medium text-foreground transition-all duration-200 hover:bg-accent hover:text-accent-foreground active:scale-[0.98] active:bg-accent/80 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 touch-manipulation"
+                  tabIndex={isOpen ? 0 : -1}
+                  style={{ transitionDelay: isOpen ? `${index * 50}ms` : '0ms' }}
                 >
-                  {link.label}
+                  <span className="flex-1">{link.label}</span>
+                  <span className="text-muted-foreground ml-2">→</span>
                 </button>
               ))}
             </nav>
