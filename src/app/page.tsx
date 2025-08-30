@@ -1,4 +1,3 @@
-import { CalendlyButton } from "@/components/CalendlyIntegration";
 import FeaturesGrid from "@/components/FeaturesGrid";
 import FinalCtaFooter from "@/components/FinalCtaFooter";
 import HeroSection from "@/components/HeroSection";
@@ -64,7 +63,6 @@ export default function HomePage() {
         </div>
       </nav>
 
-<<<<<<< Updated upstream
       {/* Main Content Container */}
       <main className="container mx-auto px-4 sm:px-6 py-8 sm:py-12 lg:py-16 space-y-12 sm:space-y-16 lg:space-y-24 max-w-7xl">
         {/* Hero Section */}
@@ -101,39 +99,6 @@ export default function HomePage() {
         <section id="pricing">
           <PricingSection />
         </section>
-=======
-      {/* Hero content */}
-      <main className="container mx-auto px-4 sm:px-6 py-8 sm:py-12 lg:py-16 space-y-12 sm:space-y-16 lg:space-y-24 max-w-7xl">
-        <div className="text-center py-12 sm:py-16 lg:py-20">
-          <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-display font-black text-foreground mb-6 leading-tight">
-            🚀 The Operating System for QSRs & Food Courts
-          </h1>
-          <p className="text-base sm:text-lg md:text-xl text-muted-foreground mb-8 max-w-2xl mx-auto leading-relaxed">
-            Streamline operations, boost revenue, and delight customers with our integrated platform.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center max-w-md sm:max-w-none mx-auto">
-            <CalendlyButton
-              url="https://calendly.com/zergo-demo"
-              buttonText="Book a Demo"
-              buttonVariant="default"
-              buttonSize="lg"
-              className="bg-orange-500 hover:bg-orange-600 active:bg-orange-700 text-white px-8 py-4 min-h-[48px] text-lg font-semibold rounded-lg transition-all duration-200 hover:scale-105 hover:shadow-lg"
-              prefill={{
-                name: "",
-                email: ""
-              }}
-              utm={{
-                utmSource: "website",
-                utmMedium: "hero_cta",
-                utmCampaign: "demo_booking"
-              }}
-            />
-            <button className="border-2 border-teal-500 text-teal-600 hover:bg-teal-50 active:bg-teal-100 px-8 py-4 min-h-[48px] text-lg font-semibold rounded-lg transition-all duration-200 hover:scale-105 hover:shadow-lg touch-manipulation">
-              Talk to Sales
-            </button>
-          </div>
-        </div>
->>>>>>> Stashed changes
       </main>
 
       {/* Final CTA + Footer */}
