@@ -1,23 +1,25 @@
 "use client";
 
-import { useState } from 'react';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
+import { CurrencySelector } from '@/components/CurrencyConverter';
 import { Badge } from '@/components/ui/badge';
-import { Switch } from '@/components/ui/switch';
-import { Label } from '@/components/ui/label';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
+import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Checkbox } from '@/components/ui/checkbox';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useForm } from 'react-hook-form';
+import { Switch } from '@/components/ui/switch';
+import { Textarea } from '@/components/ui/textarea';
+import { convertCurrency, DEFAULT_CURRENCY, formatCurrency, getPreferredCurrency } from '@/lib/currency';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
+import { Check, CircleDollarSign, CreditCard, Globe, Presentation } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
-import { Check, X, CreditCard, Presentation, CircleDollarSign } from 'lucide-react';
+import { z } from 'zod';
 
 // Form schemas
 const trialSignupSchema = z.object({
@@ -51,6 +53,43 @@ export default function PricingSection({ className, isLoading = false }: Pricing
   const [isYearly, setIsYearly] = useState(false);
   const [trialModalOpen, setTrialModalOpen] = useState(false);
   const [contactModalOpen, setContactModalOpen] = useState(false);
+  const [selectedCurrency, setSelectedCurrency] = useState(DEFAULT_CURRENCY);
+  const [convertedPrices, setConvertedPrices] = useState<{[key: string]: {monthly: number, yearly: number}}>({});
+
+  // Initialize preferred currency
+  useEffect(() => {
+    const preferred = getPreferredCurrency();
+    setSelectedCurrency(preferred);
+  }, []);
+
+  // Convert prices when currency changes
+  useEffect(() => {
+    const convertPrices = async () => {
+      const newConvertedPrices: {[key: string]: {monthly: number, yearly: number}} = {};
+
+      for (const tier of pricingTiers) {
+        if (tier.price) {
+          try {
+            const monthlyConverted = await convertCurrency(tier.price.monthly, 'USD', selectedCurrency);
+            const yearlyConverted = await convertCurrency(tier.price.yearly, 'USD', selectedCurrency);
+
+            newConvertedPrices[tier.name] = {
+              monthly: monthlyConverted,
+              yearly: yearlyConverted
+            };
+          } catch (error) {
+            console.error(`Failed to convert prices for ${tier.name}:`, error);
+            // Fallback to original USD prices
+            newConvertedPrices[tier.name] = tier.price;
+          }
+        }
+      }
+
+      setConvertedPrices(newConvertedPrices);
+    };
+
+    convertPrices();
+  }, [selectedCurrency]);
 
   const trialForm = useForm<TrialSignupData>({
     resolver: zodResolver(trialSignupSchema),
@@ -223,24 +262,39 @@ export default function PricingSection({ className, isLoading = false }: Pricing
           </p>
         </div>
 
-        {/* Billing Toggle */}
-        <div className="flex items-center justify-center gap-4 mb-12">
-          <Label htmlFor="billing-toggle" className={`text-sm font-medium ${!isYearly ? 'text-foreground' : 'text-muted-foreground'}`}>
-            Monthly
-          </Label>
-          <Switch
-            id="billing-toggle"
-            checked={isYearly}
-            onCheckedChange={setIsYearly}
-            aria-label="Toggle between monthly and yearly pricing"
-          />
-          <div className="flex items-center gap-2">
-            <Label htmlFor="billing-toggle" className={`text-sm font-medium ${isYearly ? 'text-foreground' : 'text-muted-foreground'}`}>
-              Yearly
+        {/* Currency and Billing Controls */}
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-6 mb-12">
+          {/* Currency Selector */}
+          <div className="flex items-center gap-3">
+            <Globe className="w-4 h-4 text-muted-foreground" />
+            <Label className="text-sm font-medium">Currency:</Label>
+            <CurrencySelector
+              value={selectedCurrency}
+              onValueChange={setSelectedCurrency}
+              className="w-28"
+            />
+          </div>
+
+          {/* Billing Toggle */}
+          <div className="flex items-center gap-6">
+            <Label htmlFor="billing-toggle" className={`text-sm font-medium cursor-pointer py-2 px-3 rounded-md transition-colors hover:bg-accent/50 ${!isYearly ? 'text-foreground' : 'text-muted-foreground'}`}>
+              Monthly
             </Label>
-            <Badge variant="secondary" className="text-xs bg-badge-new-bg text-badge-new-text">
-              Save 20%
-            </Badge>
+            <Switch
+              id="billing-toggle"
+              checked={isYearly}
+              onCheckedChange={setIsYearly}
+              aria-label="Toggle between monthly and yearly pricing"
+              className="touch-manipulation"
+            />
+            <div className="flex items-center gap-3">
+              <Label htmlFor="billing-toggle" className={`text-sm font-medium cursor-pointer py-2 px-3 rounded-md transition-colors hover:bg-accent/50 ${isYearly ? 'text-foreground' : 'text-muted-foreground'}`}>
+                Yearly
+              </Label>
+              <Badge variant="secondary" className="text-xs bg-badge-new-bg text-badge-new-text px-2 py-1">
+                Save 20%
+              </Badge>
+            </div>
           </div>
         </div>
 
@@ -268,14 +322,25 @@ export default function PricingSection({ className, isLoading = false }: Pricing
                     {tier.price ? (
                       <div className="text-center">
                         <div className="text-3xl font-bold">
-                          ${isYearly ? tier.price.yearly : tier.price.monthly}
+                          {convertedPrices[tier.name] ?
+                            formatCurrency(
+                              isYearly ? convertedPrices[tier.name].yearly : convertedPrices[tier.name].monthly,
+                              selectedCurrency
+                            ) :
+                            `$${isYearly ? tier.price.yearly : tier.price.monthly}`
+                          }
                         </div>
                         <div className="text-sm text-muted-foreground">
                           per location / month
                         </div>
-                        {isYearly && (
+                        {isYearly && convertedPrices[tier.name] && (
                           <div className="text-xs text-success mt-1">
-                            Save ${(tier.price.monthly - tier.price.yearly) * 12}/year
+                            Save {formatCurrency((convertedPrices[tier.name].monthly - convertedPrices[tier.name].yearly) * 12, selectedCurrency)}/year
+                          </div>
+                        )}
+                        {selectedCurrency !== 'USD' && convertedPrices[tier.name] && (
+                          <div className="text-xs text-muted-foreground mt-1">
+                            Original: ${isYearly ? tier.price.yearly : tier.price.monthly} USD
                           </div>
                         )}
                       </div>
@@ -305,7 +370,7 @@ export default function PricingSection({ className, isLoading = false }: Pricing
                   <Button
                     variant={tier.ctaVariant}
                     size="lg"
-                    className="w-full"
+                    className="w-full min-h-[48px] touch-manipulation"
                     onClick={() => {
                       if (tier.name === 'Starter') {
                         setTrialModalOpen(true);
