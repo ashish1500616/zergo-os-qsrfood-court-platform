@@ -8,6 +8,12 @@
         "start": "next start",
         "lint": "next lint"
     },
+    "overrides": {
+        "react-rough-notation": {
+            "react": "$react",
+            "react-dom": "$react-dom"
+        }
+    },
     "dependencies": {
         "@babel/parser": "^7.28.0",
         "@headlessui/react": "^2.2.7",
