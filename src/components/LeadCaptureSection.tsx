@@ -11,6 +11,8 @@ import { Form, FormControl, FormField, FormItem, FormMessage } from "@/component
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Calendar, Download, Phone, Loader2, ExternalLink, X } from "lucide-react";
 import { toast } from "sonner";
+import { submitLead } from "@/lib/submit-lead";
+import { getCalendlyEmbedUrl, siteConfig } from "@/lib/site-config";
 
 // Form schemas
 const callbackSchema = z.object({
@@ -61,23 +63,18 @@ export const LeadCaptureSection = () => {
 
   const handleCallbackSubmit = async (data: CallbackFormData) => {
     setState(prev => ({ ...prev, isSubmittingCallback: true }));
-    
+
     try {
-      const response = await fetch("/api/callback", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(data),
+      const result = await submitLead({
+        type: "callback",
+        email: data.email,
+        name: data.name,
+        phone: data.phone,
       });
 
-      if (!response.ok) {
-        throw new Error("Failed to submit callback request");
-      }
-
-      toast.success("Callback requested! We'll reach out within 24 hours.");
+      toast.success(result.message);
       callbackForm.reset();
-    } catch (error) {
+    } catch {
       toast.error("Failed to submit request. Please try again.");
     } finally {
       setState(prev => ({ ...prev, isSubmittingCallback: false }));
@@ -86,30 +83,21 @@ export const LeadCaptureSection = () => {
 
   const handleBrochureSubmit = async (data: BrochureFormData) => {
     setState(prev => ({ ...prev, isSubmittingBrochure: true }));
-    
+
     try {
-      const response = await fetch("/api/brochure", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(data),
+      const result = await submitLead({
+        type: "brochure",
+        email: data.email,
       });
 
-      if (!response.ok) {
-        throw new Error("Failed to submit brochure request");
+      if (result.data?.downloadUrl) {
+        window.open(result.data.downloadUrl, "_blank");
       }
 
-      const result = await response.json();
-      
-      if (result.downloadUrl) {
-        window.open(result.downloadUrl, "_blank");
-      }
-      
-      toast.success("Brochure sent to your email!");
+      toast.success(result.message);
       setState(prev => ({ ...prev, brochureDownloaded: true }));
       brochureForm.reset();
-    } catch (error) {
+    } catch {
       toast.error("Failed to send brochure. Please try again.");
     } finally {
       setState(prev => ({ ...prev, isSubmittingBrochure: false }));
@@ -146,7 +134,7 @@ export const LeadCaptureSection = () => {
             </CardHeader>
             <CardContent className="space-y-4">
               <a
-                href="https://calendly.com/your-link"
+                href={siteConfig.calendlyUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="block"
@@ -182,7 +170,7 @@ export const LeadCaptureSection = () => {
                   </Button>
                   <div className="border rounded-lg overflow-hidden">
                     <iframe
-                      src="https://calendly.com/your-link?embed=true"
+                      src={getCalendlyEmbedUrl()}
                       width="100%"
                       height="400"
                       frameBorder="0"
@@ -375,7 +363,7 @@ export const LeadCaptureSection = () => {
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
                 <a
-                  href="https://calendly.com/your-link"
+                  href={siteConfig.calendlyUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                 >

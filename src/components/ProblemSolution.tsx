@@ -86,8 +86,8 @@ export default function ProblemSolution() {
   };
 
   return (
-    <div className="w-full px-4 py-16 sm:py-20">
-      <Card className="mx-auto w-full max-w-7xl bg-card border-border rounded-lg shadow-sm">
+    <div className="w-full">
+      <Card className="w-full bg-card border-border rounded-xl shadow-sm">
         <CardContent className="p-8 lg:p-12">
           <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-start">
             {/* Problems Column */}

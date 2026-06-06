@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { motion } from "motion/react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -41,7 +42,8 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { toast } from "sonner";
-import { LaptopMinimal, Tablet, PanelsLeftBottom, Loader2 } from "lucide-react";
+import { LaptopMinimal, Tablet, PanelsLeftBottom, Loader2, ArrowRight } from "lucide-react";
+import { submitLead } from "@/lib/submit-lead";
 
 const demoFormSchema = z.object({
   name: z.string().min(1, "Name is required"),
@@ -62,6 +64,21 @@ const salesFormSchema = z.object({
 
 type DemoFormData = z.infer<typeof demoFormSchema>;
 type SalesFormData = z.infer<typeof salesFormSchema>;
+
+const heroStats = [
+  { label: "Orders today", value: "1,284", trend: "+12%" },
+  { label: "Avg. wait", value: "4.2m", trend: "-38%" },
+  { label: "Ticket lift", value: "+18%", trend: "+5%" },
+];
+
+const orderFlow = [
+  { channel: "Kiosk", value: 82 },
+  { channel: "Mobile", value: 68 },
+  { channel: "POS", value: 74 },
+  { channel: "Delivery", value: 57 },
+];
+
+const softEase = [0.16, 1, 0.3, 1] as const;
 
 export default function HeroSection() {
   const [isDemoModalOpen, setIsDemoModalOpen] = useState(false);
@@ -95,12 +112,21 @@ export default function HeroSection() {
   const onDemoSubmit = async (data: DemoFormData) => {
     setIsSubmittingDemo(true);
     try {
-      // Simulate API call
-      await new Promise((resolve) => setTimeout(resolve, 1500));
-      
+      const result = await submitLead({
+        type: "demo",
+        email: data.email,
+        name: data.name,
+        company: data.company,
+        message: data.message,
+        metadata: {
+          role: data.role,
+          preferredTime: data.preferredTime,
+        },
+      });
+
       setIsDemoModalOpen(false);
       demoForm.reset();
-      toast.success("Thanks — our team will contact you within 48 hours");
+      toast.success(result.message);
     } catch (error) {
       toast.error("Something went wrong. Please try again.");
     } finally {
@@ -111,12 +137,18 @@ export default function HeroSection() {
   const onSalesSubmit = async (data: SalesFormData) => {
     setIsSubmittingSales(true);
     try {
-      // Simulate API call
-      await new Promise((resolve) => setTimeout(resolve, 1500));
-      
+      const result = await submitLead({
+        type: "sales",
+        email: data.email,
+        name: data.name,
+        company: data.company,
+        phone: data.phone,
+        message: data.message,
+      });
+
       setIsSalesDrawerOpen(false);
       salesForm.reset();
-      toast.success("Thanks for reaching out! We'll get back to you soon.");
+      toast.success(result.message);
     } catch (error) {
       toast.error("Something went wrong. Please try again.");
     } finally {
@@ -125,28 +157,37 @@ export default function HeroSection() {
   };
 
   return (
-    <div className="bg-card rounded-lg p-8 lg:p-12 shadow-sm border border-border">
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-        {/* Left Content Column */}
-        <div className="space-y-8">
-          <div className="space-y-6">
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-display font-black text-foreground leading-tight">
-              🚀 The Operating System for QSRs & Food Courts
+    <div className="relative overflow-hidden">
+      <div className="hero-grid absolute inset-0 pointer-events-none opacity-60" aria-hidden />
+
+      <div className="relative grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center py-8 sm:py-12 lg:py-20">
+        <motion.div
+          className="space-y-8"
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, ease: "easeOut" }}
+        >
+          <div className="inline-flex items-center gap-2 rounded-full border border-border bg-muted/50 px-3 py-1 text-xs font-medium text-muted-foreground">
+            <span className="h-1.5 w-1.5 rounded-full bg-chart-2 animate-pulse" />
+            Now accepting pilot partners
+          </div>
+
+          <div className="space-y-5">
+            <h1 className="text-4xl sm:text-5xl lg:text-[3.25rem] font-display font-bold text-foreground leading-[1.05] tracking-tight">
+              The operating system for{" "}
+              <span className="text-chart-2">QSRs & food courts</span>
             </h1>
-            <p className="text-lg md:text-xl text-muted-foreground leading-relaxed max-w-2xl">
-              Streamline operations, boost revenue, and delight customers with our integrated POS, kiosk, and mobile ordering platform built specifically for quick-service restaurants.
+            <p className="text-lg sm:text-xl text-muted-foreground leading-relaxed max-w-xl">
+              Unify POS, kiosk, mobile ordering, and kitchen ops in one platform — built to cut queues, lift ticket size, and run every location from a single dashboard.
             </p>
           </div>
 
-          {/* CTAs */}
-          <div className="flex flex-col sm:flex-row gap-4">
+          <div className="flex flex-col sm:flex-row gap-3">
             <Dialog open={isDemoModalOpen} onOpenChange={setIsDemoModalOpen}>
               <DialogTrigger asChild>
-                <Button 
-                  size="lg" 
-                  className="bg-orange-500 hover:bg-orange-600 text-white px-8 py-6 text-lg font-semibold transition-all duration-200 hover:scale-105 hover:shadow-lg"
-                >
-                  Book a Demo
+                <Button size="lg" className="h-12 px-6 text-base font-semibold">
+                  Book a demo
+                  <ArrowRight className="ml-1 h-4 w-4" />
                 </Button>
               </DialogTrigger>
               <DialogContent className="sm:max-w-[500px]">
@@ -275,13 +316,9 @@ export default function HeroSection() {
                       >
                         Cancel
                       </Button>
-                      <Button 
-                        type="submit" 
-                        disabled={isSubmittingDemo}
-                        className="bg-orange-500 hover:bg-orange-600"
-                      >
+                      <Button type="submit" disabled={isSubmittingDemo}>
                         {isSubmittingDemo && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                        {isSubmittingDemo ? "Scheduling..." : "Schedule Demo"}
+                        {isSubmittingDemo ? "Scheduling..." : "Schedule demo"}
                       </Button>
                     </div>
                   </form>
@@ -291,12 +328,8 @@ export default function HeroSection() {
 
             <Drawer open={isSalesDrawerOpen} onOpenChange={setIsSalesDrawerOpen}>
               <DrawerTrigger asChild>
-                <Button 
-                  variant="outline" 
-                  size="lg" 
-                  className="border-2 border-teal-500 text-teal-600 hover:bg-teal-50 px-8 py-6 text-lg font-semibold transition-all duration-200 hover:scale-105 hover:shadow-lg"
-                >
-                  Talk to Sales
+                <Button variant="outline" size="lg" className="h-12 px-6 text-base font-semibold">
+                  Talk to sales
                 </Button>
               </DrawerTrigger>
               <DrawerContent>
@@ -386,13 +419,12 @@ export default function HeroSection() {
                     </Form>
                   </div>
                   <DrawerFooter>
-                    <Button 
+                    <Button
                       onClick={salesForm.handleSubmit(onSalesSubmit)}
                       disabled={isSubmittingSales}
-                      className="bg-teal-500 hover:bg-teal-600"
                     >
                       {isSubmittingSales && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                      {isSubmittingSales ? "Sending..." : "Send Message"}
+                      {isSubmittingSales ? "Sending..." : "Send message"}
                     </Button>
                     <DrawerClose asChild>
                       <Button variant="outline" disabled={isSubmittingSales}>Cancel</Button>
@@ -403,60 +435,131 @@ export default function HeroSection() {
             </Drawer>
           </div>
 
-          {/* Trust Row */}
-          <div className="flex items-center gap-6 text-sm text-muted-foreground">
+          <div className="flex flex-wrap items-center gap-x-8 gap-y-3 pt-2 text-sm text-muted-foreground">
             <div className="flex items-center gap-2">
-              <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-              <span>Trusted by 500+ locations</span>
+              <span className="font-semibold text-foreground">500+</span>
+              <span>locations live</span>
             </div>
+            <div className="hidden sm:block h-4 w-px bg-border" />
             <div className="flex items-center gap-2">
-              <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
-              <span>99.9% uptime SLA</span>
+              <span className="font-semibold text-foreground">99.9%</span>
+              <span>uptime SLA</span>
+            </div>
+            <div className="hidden sm:block h-4 w-px bg-border" />
+            <div className="flex items-center gap-2">
+              <span className="font-semibold text-foreground">2 weeks</span>
+              <span>avg. go-live</span>
             </div>
           </div>
-        </div>
+        </motion.div>
 
-        {/* Right Visual Column */}
-        <div className="relative lg:h-[600px] flex items-center justify-center order-first lg:order-last">
-          {/* Background Gradient */}
-          <div className="absolute inset-0 bg-gradient-to-br from-blue-50 to-green-50 rounded-lg opacity-50"></div>
-          
-          {/* Mockup Cluster */}
-          <div className="relative w-full h-full flex items-center justify-center">
-            {/* Laptop - Center */}
-            <div className="relative z-20 bg-white rounded-lg shadow-xl p-4 transform -rotate-2 hover:rotate-0 transition-transform duration-300">
-              <div className="bg-gray-100 rounded p-8 w-80 h-48 flex items-center justify-center">
-                <div className="text-center space-y-3">
-                  <LaptopMinimal className="w-12 h-12 text-gray-600 mx-auto" />
-                  <div className="space-y-1">
-                    <div className="text-sm font-medium text-gray-700">Dashboard</div>
-                    <div className="text-xs text-gray-500">Real-time analytics</div>
+        <motion.div
+          className="relative min-h-[420px] lg:h-[560px] flex items-center justify-center order-first lg:order-last"
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.9, delay: 0.1, ease: softEase }}
+        >
+          <motion.div
+            className="absolute inset-0 rounded-2xl border border-border/60 bg-[radial-gradient(circle_at_30%_20%,rgba(22,163,74,0.16),transparent_28%),linear-gradient(135deg,var(--color-accent),var(--color-background)_42%,rgba(244,244,245,0.72))]"
+            animate={{ scale: [1, 1.015, 1], opacity: [0.9, 1, 0.9] }}
+            transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
+          />
+          <motion.div
+            className="absolute inset-x-8 top-10 h-px bg-gradient-to-r from-transparent via-chart-2/40 to-transparent"
+            animate={{ x: ["-18%", "18%", "-18%"] }}
+            transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
+            aria-hidden
+          />
+
+          <div className="relative w-full h-full flex items-center justify-center p-6 sm:p-8">
+            <motion.div
+              className="relative z-20 w-full max-w-md rounded-xl border border-border bg-card shadow-2xl shadow-black/10 overflow-hidden"
+              initial={{ opacity: 0, y: 36, rotateX: 8 }}
+              animate={{ opacity: 1, y: 0, rotateX: 0 }}
+              transition={{ duration: 0.9, delay: 0.25, ease: softEase }}
+              whileHover={{ y: -6, scale: 1.01 }}
+            >
+              <motion.div
+                className="absolute inset-0 pointer-events-none bg-gradient-to-r from-transparent via-white/40 to-transparent"
+                initial={{ x: "-120%" }}
+                animate={{ x: "120%" }}
+                transition={{ duration: 3.8, repeat: Infinity, repeatDelay: 2.2, ease: "easeInOut" }}
+                aria-hidden
+              />
+              <div className="flex items-center gap-2 border-b border-border px-4 py-3 bg-muted/30">
+                <div className="flex gap-1.5">
+                  <span className="h-2.5 w-2.5 rounded-full bg-border" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-border" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-border" />
+                </div>
+                <span className="ml-2 text-xs text-muted-foreground">Zergo OS — Live dashboard</span>
+              </div>
+              <div className="p-5 space-y-4">
+                <div className="grid grid-cols-3 gap-3">
+                  {heroStats.map((stat, index) => (
+                    <motion.div
+                      key={stat.label}
+                      className="rounded-lg border border-border bg-muted/20 p-3"
+                      initial={{ opacity: 0, y: 18 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.55, delay: 0.45 + index * 0.08, ease: softEase }}
+                    >
+                      <p className="text-[10px] uppercase tracking-wide text-muted-foreground">{stat.label}</p>
+                      <p className="text-lg font-semibold text-foreground mt-1">{stat.value}</p>
+                      <p className="text-[10px] font-medium text-chart-2">{stat.trend}</p>
+                    </motion.div>
+                  ))}
+                </div>
+                <div className="rounded-lg border border-border bg-muted/20 p-4 flex items-center gap-3">
+                  <LaptopMinimal className="w-8 h-8 text-chart-2 shrink-0" />
+                  <div>
+                    <p className="text-sm font-medium">Multi-channel orders</p>
+                    <p className="text-xs text-muted-foreground">POS · Kiosk · Mobile · Delivery</p>
                   </div>
                 </div>
-              </div>
-            </div>
-
-            {/* Kiosk - Behind Left */}
-            <div className="absolute z-10 -left-8 top-8 bg-white rounded-lg shadow-lg p-3 transform rotate-6 hover:rotate-3 transition-transform duration-300">
-              <div className="bg-gray-100 rounded p-6 w-32 h-40 flex items-center justify-center">
-                <div className="text-center space-y-2">
-                  <PanelsLeftBottom className="w-8 h-8 text-gray-600 mx-auto" />
-                  <div className="text-xs font-medium text-gray-700">Kiosk</div>
+                <div className="rounded-lg border border-border bg-background p-4 space-y-3">
+                  {orderFlow.map((item, index) => (
+                    <div key={item.channel} className="grid grid-cols-[64px_1fr] items-center gap-3">
+                      <span className="text-xs font-medium text-muted-foreground">{item.channel}</span>
+                      <div className="h-2 rounded-full bg-muted overflow-hidden">
+                        <motion.div
+                          className="h-full rounded-full bg-chart-2"
+                          initial={{ width: 0 }}
+                          animate={{ width: `${item.value}%` }}
+                          transition={{ duration: 1.2, delay: 0.65 + index * 0.12, ease: softEase }}
+                        />
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </div>
-            </div>
+            </motion.div>
 
-            {/* Mobile - Front Right */}
-            <div className="absolute z-30 -right-4 bottom-8 bg-white rounded-lg shadow-xl p-2 transform -rotate-12 hover:-rotate-6 transition-transform duration-300">
-              <div className="bg-gray-100 rounded p-4 w-24 h-32 flex items-center justify-center">
-                <div className="text-center space-y-2">
-                  <Tablet className="w-6 h-6 text-gray-600 mx-auto" />
-                  <div className="text-xs font-medium text-gray-700">Mobile</div>
-                </div>
+            <motion.div
+              className="absolute z-10 -left-2 sm:-left-6 top-10 rounded-lg border border-border bg-card shadow-lg p-3 rotate-6"
+              initial={{ opacity: 0, x: -24, y: 16 }}
+              animate={{ opacity: 1, x: 0, y: [0, -10, 0] }}
+              transition={{ opacity: { duration: 0.6, delay: 0.55 }, x: { duration: 0.6, delay: 0.55 }, y: { duration: 5, repeat: Infinity, ease: "easeInOut" } }}
+            >
+              <div className="bg-muted/30 rounded p-4 w-24 h-28 flex flex-col items-center justify-center gap-2">
+                <PanelsLeftBottom className="w-7 h-7 text-muted-foreground" />
+                <span className="text-[10px] font-medium text-muted-foreground">Kiosk</span>
               </div>
-            </div>
+            </motion.div>
+
+            <motion.div
+              className="absolute z-30 -right-1 sm:-right-4 bottom-10 rounded-xl border border-border bg-card shadow-xl p-2 -rotate-6"
+              initial={{ opacity: 0, x: 24, y: 16 }}
+              animate={{ opacity: 1, x: 0, y: [0, 10, 0] }}
+              transition={{ opacity: { duration: 0.6, delay: 0.65 }, x: { duration: 0.6, delay: 0.65 }, y: { duration: 5.6, repeat: Infinity, ease: "easeInOut" } }}
+            >
+              <div className="bg-muted/30 rounded p-3 w-20 h-28 flex flex-col items-center justify-center gap-2">
+                <Tablet className="w-6 h-6 text-muted-foreground" />
+                <span className="text-[10px] font-medium text-muted-foreground">Mobile</span>
+              </div>
+            </motion.div>
           </div>
-        </div>
+        </motion.div>
       </div>
     </div>
   );

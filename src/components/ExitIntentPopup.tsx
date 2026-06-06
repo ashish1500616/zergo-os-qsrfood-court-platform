@@ -2,13 +2,14 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { X } from 'lucide-react';
+import { siteConfig } from '@/lib/site-config';
 
 interface ExitIntentPopupProps {
   calendlyUrl?: string;
 }
 
 export default function ExitIntentPopup({ 
-  calendlyUrl = "https://calendly.com/your-link" 
+  calendlyUrl = siteConfig.calendlyUrl
 }: ExitIntentPopupProps) {
   const [isVisible, setIsVisible] = useState(false);
   const [hasTriggered, setHasTriggered] = useState(false);
@@ -95,7 +96,7 @@ export default function ExitIntentPopup({
         <div className="p-8 pt-12">
           {/* Headline */}
           <h2 className="font-display text-2xl font-bold text-foreground mb-3 leading-tight">
-            Before You Go 🚀
+            Before you go
           </h2>
 
           {/* Subtext */}

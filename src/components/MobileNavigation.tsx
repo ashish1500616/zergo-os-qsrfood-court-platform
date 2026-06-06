@@ -146,10 +146,7 @@ export default function MobileNavigation() {
               
               <button
                 className="w-full rounded-lg px-4 py-4 text-base font-semibold bg-primary text-primary-foreground hover:bg-primary/90 transition-all duration-200 active:scale-[0.98] focus:ring-2 focus:ring-ring focus:ring-offset-2"
-                onClick={() => {
-                  setIsOpen(false);
-                  // Handle get started navigation
-                }}
+                onClick={() => handleLinkClick("#lead-capture")}
               >
                 Get Started
               </button>

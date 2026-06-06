@@ -2,6 +2,7 @@
 
 import { MessageCircle } from "lucide-react";
 import { useState, useEffect } from "react";
+import { getWhatsAppUrl, siteConfig } from "@/lib/site-config";
 
 export default function WhatsAppButton() {
   const [isVisible, setIsVisible] = useState(false);
@@ -12,8 +13,14 @@ export default function WhatsAppButton() {
   }, []);
 
   const handleWhatsAppClick = () => {
-    window.open("https://wa.me/your-number", "_blank", "noopener,noreferrer");
+    const url = getWhatsAppUrl(
+      "Hi! I'm interested in learning more about Zergo OS for my restaurant."
+    );
+    if (url === "#") return;
+    window.open(url, "_blank", "noopener,noreferrer");
   };
+
+  if (!siteConfig.whatsappNumber) return null;
 
   return (
     <div

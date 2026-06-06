@@ -1,110 +1,72 @@
+import AnimatedSection from "@/components/AnimatedSection";
 import FeaturesGrid from "@/components/FeaturesGrid";
 import FinalCtaFooter from "@/components/FinalCtaFooter";
 import HeroSection from "@/components/HeroSection";
+import { LeadCaptureSection } from "@/components/LeadCaptureSection";
+import LogoMarquee from "@/components/LogoMarquee";
 import PricingSection from "@/components/PricingSection";
 import ProblemSolution from "@/components/ProblemSolution";
 import ProcessAndBenefits from "@/components/ProcessAndBenefits";
+import ScrollVideoScrub from "@/components/ScrollVideoScrub";
+import SiteNav from "@/components/SiteNav";
 import ValidationAndCaseStudy from "@/components/ValidationAndCaseStudy";
 import WhoItsFor from "@/components/WhoItsFor";
-import Link from "next/link";
+import FloatingWhatsApp from "@/components/FloatingWhatsApp";
+import ExitIntentPopup from "@/components/ExitIntentPopup";
 
 export default function HomePage() {
   return (
     <div className="min-h-screen bg-background">
-      {/* Top Navigation */}
-      <nav className="sticky top-0 z-50 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-b border-border">
-        <div className="container mx-auto px-4 sm:px-6 py-4 lg:py-5">
-          <div className="flex items-center justify-between min-h-[44px]">
-            {/* Logo */}
-            <div className="flex items-center">
-              <Link href="/" className="text-xl sm:text-2xl lg:text-3xl font-display font-bold text-foreground py-2 px-1 -mx-1 rounded-md hover:bg-accent/50 transition-colors touch-manipulation">
-                Zergo OS
-              </Link>
-            </div>
+      <SiteNav />
 
-            {/* Center Navigation Links */}
-            <div className="hidden md:flex items-center space-x-8">
-              <Link
-                href="#features"
-                className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
-              >
-                Features
-              </Link>
-              <Link
-                href="#pricing"
-                className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
-              >
-                Pricing
-              </Link>
-              <Link
-                href="#about"
-                className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
-              >
-                About
-              </Link>
-              <Link
-                href="/careers"
-                className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
-              >
-                Careers
-              </Link>
-            </div>
+      <header className="container mx-auto px-4 sm:px-6 max-w-6xl">
+        <HeroSection />
+      </header>
 
-            {/* Right CTAs */}
-            <div className="flex items-center gap-2 lg:gap-3">
-              <button className="text-sm px-4 lg:px-5 py-3 min-h-[44px] text-muted-foreground hover:text-foreground hover:bg-accent/50 rounded-md transition-colors touch-manipulation">
-                Log in
-              </button>
-              <button className="text-sm px-4 lg:px-5 py-3 min-h-[44px] bg-primary text-primary-foreground rounded-md hover:bg-primary/90 active:bg-primary/80 transition-colors touch-manipulation">
-                Get started
-              </button>
-            </div>
-          </div>
-        </div>
-      </nav>
+      <AnimatedSection as="div" delay={0.05}>
+        <LogoMarquee />
+      </AnimatedSection>
 
-      {/* Main Content Container */}
-      <main className="container mx-auto px-4 sm:px-6 py-8 sm:py-12 lg:py-16 space-y-12 sm:space-y-16 lg:space-y-24 max-w-7xl">
-        {/* Hero Section */}
-        <section>
-          <HeroSection />
-        </section>
-
-        {/* Problem → Solution */}
-        <section>
+      <main className="container mx-auto px-4 sm:px-6 max-w-6xl space-y-24 sm:space-y-28 lg:space-y-32 py-16 sm:py-20 lg:py-24">
+        <AnimatedSection>
           <ProblemSolution />
-        </section>
+        </AnimatedSection>
 
-        {/* Features Grid */}
-        <section id="features">
+        <ScrollVideoScrub />
+
+        <AnimatedSection id="features">
           <FeaturesGrid />
-        </section>
+        </AnimatedSection>
 
-        {/* Who It's For */}
-        <section>
+        <AnimatedSection>
           <WhoItsFor />
-        </section>
+        </AnimatedSection>
 
-        {/* How It Works + Benefits */}
-        <section>
+        <AnimatedSection>
           <ProcessAndBenefits />
-        </section>
+        </AnimatedSection>
 
-        {/* Validation / Case Study */}
-        <section>
+        <AnimatedSection>
           <ValidationAndCaseStudy />
-        </section>
+        </AnimatedSection>
 
-        {/* Pricing */}
-        <section id="pricing">
+        <AnimatedSection id="pricing">
           <PricingSection />
-        </section>
+        </AnimatedSection>
+
+        <AnimatedSection id="lead-capture">
+          <LeadCaptureSection />
+        </AnimatedSection>
       </main>
 
-      {/* Final CTA + Footer */}
-      <div className="container mx-auto px-4 sm:px-6 max-w-7xl">
-        <FinalCtaFooter />
+      <div id="about" className="border-t border-border bg-muted/20">
+        <div className="container mx-auto px-4 sm:px-6 max-w-6xl">
+          <FinalCtaFooter />
+        </div>
       </div>
+
+      <FloatingWhatsApp />
+      <ExitIntentPopup />
     </div>
   );
 }

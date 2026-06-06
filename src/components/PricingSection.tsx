@@ -16,9 +16,12 @@ import { Textarea } from '@/components/ui/textarea';
 import { convertCurrency, DEFAULT_CURRENCY, formatCurrency, getPreferredCurrency } from '@/lib/currency';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Check, CircleDollarSign, CreditCard, Globe, Presentation } from 'lucide-react';
+import { motion } from 'motion/react';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
+import { submitLead } from '@/lib/submit-lead';
+import { revealItem } from '@/components/AnimatedSection';
 import { z } from 'zod';
 
 // Form schemas
@@ -43,6 +46,8 @@ const contactFormSchema = z.object({
 
 type TrialSignupData = z.infer<typeof trialSignupSchema>;
 type ContactFormData = z.infer<typeof contactFormSchema>;
+
+const softEase = [0.16, 1, 0.3, 1] as const;
 
 interface PricingSectionProps {
   className?: string;
@@ -118,13 +123,18 @@ export default function PricingSection({ className, isLoading = false }: Pricing
 
   const handleTrialSignup = async (data: TrialSignupData) => {
     try {
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 1500));
-      
-      toast.success('Welcome to Zergo OS!', {
-        description: 'Check your email for setup instructions. Your 14-day trial starts now.',
+      const result = await submitLead({
+        type: 'trial',
+        email: data.email,
+        name: `${data.firstName} ${data.lastName}`.trim(),
+        phone: data.phone,
+        company: data.businessName,
       });
-      
+
+      toast.success(result.message, {
+        description: 'Your 14-day trial request has been received.',
+      });
+
       setTrialModalOpen(false);
       trialForm.reset();
     } catch (error) {
@@ -136,13 +146,23 @@ export default function PricingSection({ className, isLoading = false }: Pricing
 
   const handleContactSubmit = async (data: ContactFormData) => {
     try {
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 1500));
-      
-      toast.success('Thanks for your interest!', {
-        description: 'Our team will contact you within 24 hours to discuss your needs.',
+      const result = await submitLead({
+        type: 'enterprise',
+        email: data.email,
+        name: `${data.firstName} ${data.lastName}`.trim(),
+        phone: data.phone,
+        company: data.businessName,
+        message: data.message,
+        metadata: {
+          businessSize: data.businessSize,
+          contactPreferences: data.contactPreferences,
+        },
       });
-      
+
+      toast.success(result.message, {
+        description: 'Our team will contact you within 24 hours.',
+      });
+
       setContactModalOpen(false);
       contactForm.reset();
     } catch (error) {
@@ -304,9 +324,16 @@ export default function PricingSection({ className, isLoading = false }: Pricing
             const IconComponent = tier.icon;
             
             return (
-              <Card key={tier.name} className={`relative bg-gradient-to-br ${tier.accent} shadow-lg hover:shadow-xl transition-all duration-300`}>
+              <motion.div
+                key={tier.name}
+                variants={revealItem}
+                whileHover={{ y: tier.popular ? -12 : -8, scale: tier.popular ? 1.025 : 1.015 }}
+                transition={{ duration: 0.35, ease: softEase }}
+                className="h-full"
+              >
+              <Card className={`relative h-full bg-gradient-to-br ${tier.accent} shadow-lg hover:shadow-xl transition-all duration-300`}>
                 {tier.popular && (
-                  <Badge className="absolute -top-3 left-1/2 -translate-x-1/2 bg-teal-600 text-white px-4 py-1">
+                  <Badge className="absolute -top-3 left-1/2 -translate-x-1/2 bg-chart-2 text-white px-4 py-1">
                     Most Popular
                   </Badge>
                 )}
@@ -383,6 +410,7 @@ export default function PricingSection({ className, isLoading = false }: Pricing
                   </Button>
                 </CardFooter>
               </Card>
+              </motion.div>
             );
           })}
         </div>

@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { ArrowRight, Contact, Linkedin } from "lucide-react";
 import { toast } from "sonner";
+import { submitLead } from "@/lib/submit-lead";
 
 interface FormData {
   name: string;
@@ -39,40 +40,75 @@ export default function FinalCtaFooter() {
     message: ""
   });
 
-  const handleDemoSubmit = (e: React.FormEvent) => {
+  const handleDemoSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!demoForm.name || !demoForm.email || !demoForm.company) {
       toast.error("Please fill in all required fields");
       return;
     }
-    
-    toast.success("Demo request submitted! We'll be in touch within 24 hours.");
-    setDemoModalOpen(false);
-    setDemoForm({ name: "", email: "", company: "", message: "" });
+
+    try {
+      const result = await submitLead({
+        type: "demo",
+        email: demoForm.email,
+        name: demoForm.name,
+        company: demoForm.company,
+        message: demoForm.message,
+        metadata: { source: "footer_cta" },
+      });
+      toast.success(result.message);
+      setDemoModalOpen(false);
+      setDemoForm({ name: "", email: "", company: "", message: "" });
+    } catch {
+      toast.error("Failed to submit. Please try again.");
+    }
   };
 
-  const handleAccessSubmit = (e: React.FormEvent) => {
+  const handleAccessSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!accessForm.name || !accessForm.email || !accessForm.company) {
       toast.error("Please fill in all required fields");
       return;
     }
-    
-    toast.success("Early access request submitted! You'll hear from us soon.");
-    setAccessModalOpen(false);
-    setAccessForm({ name: "", email: "", company: "", message: "" });
+
+    try {
+      const result = await submitLead({
+        type: "early_access",
+        email: accessForm.email,
+        name: accessForm.name,
+        company: accessForm.company,
+        message: accessForm.message,
+      });
+      toast.success(result.message);
+      setAccessModalOpen(false);
+      setAccessForm({ name: "", email: "", company: "", message: "" });
+    } catch {
+      toast.error("Failed to submit. Please try again.");
+    }
   };
 
-  const handleContactSubmit = (e: React.FormEvent) => {
+  const handleContactSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!contactForm.name || !contactForm.email || !contactForm.message) {
       toast.error("Please fill in all required fields");
       return;
     }
-    
-    toast.success("Message sent! We'll get back to you within 24 hours.");
-    setContactModalOpen(false);
-    setContactForm({ name: "", email: "", company: "", message: "" });
+
+    try {
+      const result = await submitLead({
+        type: "contact",
+        email: contactForm.email,
+        name: contactForm.name,
+        company: contactForm.company,
+        message: contactForm.message,
+        metadata: { source: "footer_contact" },
+      });
+      toast.success(result.message);
+      setContactModalOpen(false);
+      setContactForm({ name: "", email: "", company: "", message: "" });
+    } catch {
+      toast.error("Failed to send message. Please try again.");
+    }
   };
 
   return (

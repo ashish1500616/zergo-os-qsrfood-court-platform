@@ -3,27 +3,27 @@
 @import "tw-animate-css";
 @custom-variant dark (&:is(.dark *));
 @theme {
---color-background: #edf0f2;
---color-foreground: #0f1420;
+--color-background: #ffffff;
+--color-foreground: #0a0a0b;
 --color-card: #ffffff;
---color-card-foreground: #0f1420;
+--color-card-foreground: #0a0a0b;
 --color-popover: #ffffff;
---color-popover-foreground: #0f1420;
---color-primary: #0f1420;
+--color-popover-foreground: #0a0a0b;
+--color-primary: #0a0a0b;
 --color-primary-foreground: #ffffff;
---color-secondary: #f3f5f7;
---color-secondary-foreground: #0f1420;
---color-muted: #f3f5f7;
---color-muted-foreground: #667085;
---color-accent: #e8f4ee;
---color-accent-foreground: #0f1420;
+--color-secondary: #f4f4f5;
+--color-secondary-foreground: #0a0a0b;
+--color-muted: #f4f4f5;
+--color-muted-foreground: #71717a;
+--color-accent: #f0fdf4;
+--color-accent-foreground: #0a0a0b;
 --color-destructive: #ef4444;
 --color-destructive-foreground: #ffffff;
---color-border: #e3e6ea;
---color-input: #e3e6ea;
---color-ring: #0f1420;
---color-chart-1: #0f1420;
---color-chart-2: #10b981;
+--color-border: #e4e4e7;
+--color-input: #e4e4e7;
+--color-ring: #0a0a0b;
+--color-chart-1: #0a0a0b;
+--color-chart-2: #059669;
 --color-chart-3: #2563eb;
 --color-chart-4: #f59e0b;
 --color-chart-5: #8b5cf6;
@@ -35,9 +35,9 @@
 --color-sidebar-accent-foreground: #0f1420;
 --color-sidebar-border: #e3e6ea;
 --color-sidebar-ring: #0f1420;
---radius-lg: 1.25rem;
---radius-md: calc(1.25rem - 2px);
---radius-sm: calc(1.25rem - 4px);
+--radius-lg: 0.75rem;
+--radius-md: calc(0.75rem - 2px);
+--radius-sm: calc(0.75rem - 4px);
 --animate-accordion-down: accordion-down 0.2s ease-out;
 @keyframes accordion-down {
 from { height: 0; }
@@ -48,8 +48,8 @@ to { height: var(--radix-accordion-content-height); }
 from { height: var(--radix-accordion-content-height); }
 to { height: 0; }
 }
---color-brand: #0f1420;
---color-brand-soft: #e7eaf1;
+--color-brand: #0a0a0b;
+--color-brand-soft: #f4f4f5;
 --color-brand-contrast: #ffffff;
 --color-badge-new-bg: #fff29b;
 --color-badge-new-text: #1f8f59;
@@ -131,6 +131,7 @@ html {
 -webkit-font-smoothing: antialiased;
 -moz-osx-font-smoothing: grayscale;
 text-rendering: optimizeLegibility;
+scroll-behavior: smooth;
 }
 h1, h2, h3, h4, h5, h6 {
 font-family: var(--font-display);
@@ -163,6 +164,39 @@ padding: 0.1em 0.5em;
 .font-display { font-family: var(--font-display); }
 .font-sans { font-family: var(--font-sans); }
 .font-mono { font-family: var(--font-mono); }
+}
+
+::selection {
+  background-color: color-mix(in srgb, var(--color-chart-2) 20%, transparent);
+}
+
+.hero-grid {
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--color-border) 40%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--color-border) 40%, transparent) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 20%, transparent 70%);
+}
+
+.motion-safe-layer {
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 /* Hide Next.js error overlay portal */

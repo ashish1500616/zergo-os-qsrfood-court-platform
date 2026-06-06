@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
+import { submitLead } from "@/lib/submit-lead";
 
 interface PilotFormData {
   outletType: string;
@@ -61,10 +62,19 @@ export default function ValidationAndCaseStudy() {
     setIsSubmitting(true);
     
     try {
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 2000));
-      
-      toast.success("Pilot application submitted successfully! We'll contact you within 2 business days.");
+      const result = await submitLead({
+        type: "pilot_application",
+        email: formData.email,
+        name: formData.contactName,
+        metadata: {
+          outletType: formData.outletType,
+          stallCount: formData.stallCount,
+          startDate: formData.startDate,
+          additionalInfo: formData.additionalInfo,
+        },
+      });
+
+      toast.success(result.message);
       setShowPilotModal(false);
       setFormData({
         outletType: "",

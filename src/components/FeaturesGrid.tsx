@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { motion } from "motion/react";
+import { revealItem } from "@/components/AnimatedSection";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -8,6 +10,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
+import { submitLead } from "@/lib/submit-lead";
+import SectionHeader from "@/components/SectionHeader";
 import { Grid3x2, Component, PanelRightOpen, Columns3Cog, CreditCard } from "lucide-react";
 
 interface Feature {
@@ -94,6 +98,8 @@ const features: Feature[] = [
   }
 ];
 
+const softEase = [0.16, 1, 0.3, 1] as const;
+
 interface FormData {
   email: string;
   outletSize: string;
@@ -119,11 +125,17 @@ export default function FeaturesGrid() {
     }
 
     setIsLoading(true);
-    
-    // Simulate API call
+
     try {
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      toast.success(`${selectedFeature?.ctaText} request submitted successfully! We'll contact you within 24 hours.`);
+      const result = await submitLead({
+        type: "feature_interest",
+        email: formData.email,
+        metadata: {
+          feature: selectedFeature?.title ?? "unknown",
+          outletSize: formData.outletSize,
+        },
+      });
+      toast.success(result.message);
       setFormData({ email: "", outletSize: "" });
       setIsDialogOpen(false);
     } catch (error) {
@@ -177,22 +189,24 @@ export default function FeaturesGrid() {
 
   return (
     <section className="w-full">
-      <div className="space-y-4 mb-12">
-        <h2 className="text-3xl lg:text-4xl font-display font-bold">
-          Modules of Zergo OS
-        </h2>
-        <p className="text-lg text-muted-foreground max-w-2xl">
-          Comprehensive restaurant management tools designed to streamline operations and boost profitability.
-        </p>
-      </div>
+      <SectionHeader
+        eyebrow="Platform"
+        title="Everything you need to run food service at scale"
+        description="Six integrated modules — from order intake to kitchen display to loyalty — in one operating system."
+      />
 
       <div className="grid grid-cols-2 lg:grid-cols-3 gap-6">
         {features.map((feature) => {
           const IconComponent = feature.icon;
           return (
-            <Card
+            <motion.div
               key={feature.id}
-              className="group cursor-pointer transition-all duration-200 hover:shadow-lg hover:-translate-y-1 hover:border-chart-4/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+              variants={revealItem}
+              whileHover={{ y: -8, scale: 1.015 }}
+              transition={{ duration: 0.35, ease: softEase }}
+            >
+            <Card
+              className="group h-full cursor-pointer transition-all duration-300 hover:shadow-xl hover:border-chart-4/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
               onClick={() => handleCardClick(feature)}
               onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === " ") {
@@ -223,6 +237,7 @@ export default function FeaturesGrid() {
                 </div>
               </CardHeader>
             </Card>
+            </motion.div>
           );
         })}
       </div>

@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
+import { submitLead } from "@/lib/submit-lead";
 import { Workflow, Check, BadgeCheck, ChevronsRight } from "lucide-react";
 
 interface ProcessStep {
@@ -169,10 +170,15 @@ export default function ProcessAndBenefits() {
     setIsSubmitting(true);
 
     try {
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 1500));
-      
-      toast.success("Pilot request submitted successfully! We'll be in touch within 24 hours.");
+      const result = await submitLead({
+        type: "pilot",
+        email: formData.email,
+        name: formData.name,
+        company: formData.company,
+        message: formData.message,
+      });
+
+      toast.success(result.message);
       setIsDialogOpen(false);
       setFormData({ name: "", email: "", company: "", message: "" });
     } catch (error) {

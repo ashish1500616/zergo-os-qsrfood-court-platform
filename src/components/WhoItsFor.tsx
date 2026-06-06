@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Columns4, SquareUser, Component } from "lucide-react";
 import { toast } from "sonner";
+import { submitLead } from "@/lib/submit-lead";
 
 interface PersonaData {
   id: string;
@@ -69,10 +70,16 @@ export default function WhoItsFor() {
     setIsSubmitting(true);
 
     try {
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      
-      toast.success("Thanks for your interest! We'll be in touch soon.");
+      const result = await submitLead({
+        type: "persona_contact",
+        email: formData.email,
+        name: formData.name,
+        company: formData.company,
+        message: formData.message,
+        metadata: { persona: formData.persona },
+      });
+
+      toast.success(result.message);
       
       // Reset form
       setFormData({
