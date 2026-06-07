@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { notifyFoundersOfLead } from "@/lib/server/lead-notifications";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -175,6 +176,17 @@ export async function POST(request: NextRequest) {
     }
 
     const requestId = await logLead(lead, clientIP);
+
+    // Optional: notify founders/sales on every form submission.
+    // Configure via env:
+    // - LEAD_NOTIFICATION_TO="founder1@...,founder2@..."
+    // - SMTP_HOST/SMTP_PORT/SMTP_USER/SMTP_PASS
+    try {
+      await notifyFoundersOfLead(lead, requestId, clientIP);
+    } catch (notifyError) {
+      console.error("⚠️ Lead notification email failed:", notifyError);
+      // Do not fail the submission if notifications are misconfigured.
+    }
 
     const responseData: {
       requestId: string;

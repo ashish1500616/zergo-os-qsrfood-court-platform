@@ -334,7 +334,10 @@ export default function LocalizationTestSuite() {
 
         <TabsContent value="all" className="space-y-4">
           {testResults.map((result, index) => (
-            <Card key={index} className={`border-l-4 ${getStatusColor(result.status)}`}>
+            <Card
+              key={index}
+              className={`border ${getStatusColor(result.status)} shadow-sm`}
+            >
               <CardContent className="pt-4">
                 <div className="flex items-start justify-between">
                   <div className="flex items-center gap-3">

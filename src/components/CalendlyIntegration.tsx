@@ -7,6 +7,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Calendar, Clock, Users, CheckCircle } from 'lucide-react';
 import { toast } from 'sonner';
+import { siteConfig } from '@/lib/site-config';
 
 interface CalendlyIntegrationProps {
   /** Calendly URL for the scheduling page */
@@ -42,7 +43,7 @@ interface CalendlyIntegrationProps {
 }
 
 export default function CalendlyIntegration({
-  url = "https://calendly.com/your-calendly-link", // Default placeholder
+  url = siteConfig.calendlyUrl,
   mode = 'inline',
   buttonText = 'Schedule a Meeting',
   buttonVariant = 'default',
